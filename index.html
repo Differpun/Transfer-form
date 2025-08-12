@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <title>คำร้องขอโอนย้ายสาขาวิชา</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+
+  <form id="transferForm" class="bg-white p-6 rounded shadow-md space-y-4 w-96">
+    <h2 class="text-xl font-bold">คำร้องขอโอนย้ายสาขาวิชา</h2>
+
+    <!-- ชื่อ-นามสกุล -->
+    <div>
+      <label class="block font-semibold">ชื่อ-นามสกุล</label>
+      <input type="text" id="fullname" class="w-full border p-2 rounded" placeholder="เช่น สมชาย ใจดี">
+      <span id="fullnameError" class="text-red-600 text-sm"></span>
+    </div>
+
+    <!-- รหัสนักศึกษา -->
+    <div>
+      <label class="block font-semibold">รหัสนักศึกษา</label>
+      <input type="text" id="studentId" class="w-full border p-2 rounded" placeholder="เช่น 6300000000">
+      <span id="studentIdError" class="text-red-600 text-sm"></span>
+    </div>
+
+    <!-- คณะ/สาขาเดิม -->
+    <div>
+      <label class="block font-semibold">คณะ/สาขาเดิม</label>
+      <input type="text" id="oldMajor" class="w-full border p-2 rounded" placeholder="เช่น วิทยาการคอมพิวเตอร์">
+      <span id="oldMajorError" class="text-red-600 text-sm"></span>
+    </div>
+
+    <!-- คณะ/สาขาใหม่ -->
+    <div>
+      <label class="block font-semibold">คณะ/สาขาใหม่</label>
+      <input type="text" id="newMajor" class="w-full border p-2 rounded" placeholder="เช่น เทคโนโลยีสารสนเทศ">
+      <span id="newMajorError" class="text-red-600 text-sm"></span>
+    </div>
+
+    <!-- เหตุผลการโอนย้าย -->
+    <div>
+      <label class="block font-semibold">เหตุผลการโอนย้าย</label>
+      <textarea id="reason" class="w-full border p-2 rounded" placeholder="กรอกเหตุผลอย่างน้อย 10 ตัวอักษร"></textarea>
+      <span id="reasonError" class="text-red-600 text-sm"></span>
+    </div>
+
+    <!-- วันที่ยื่นคำร้อง -->
+    <div>
+      <label class="block font-semibold">วันที่ยื่นคำร้อง</label>
+      <input type="date" id="requestDate" class="w-full border p-2 rounded">
+      <span id="dateError" class="text-red-600 text-sm"></span>
+    </div>
+
+    <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded">ส่งคำร้อง</button>
+  </form>
+
+  <!-- Modal -->
+  <div id="modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+    <div class="bg-white p-6 rounded shadow-md text-center w-80">
+      <h2 class="text-xl font-bold mb-4">ส่งคำร้องสำเร็จ</h2>
+      <p id="modalMessage"></p>
+      <button id="closeModal" class="bg-blue-600 text-white px-4 py-2 rounded mt-4">ปิด</button>
+    </div>
+  </div>
+
+  <script>
+    const transferForm = document.getElementById("transferForm");
+    const fullname = document.getElementById("fullname");
+    const studentId = document.getElementById("studentId");
+    const oldMajor = document.getElementById("oldMajor");
+    const newMajor = document.getElementById("newMajor");
+    const reason = document.getElementById("reason");
+    const requestDate = document.getElementById("requestDate");
+
+    const fullnameError = document.getElementById("fullnameError");
+    const studentIdError = document.getElementById("studentIdError");
+    const oldMajorError = document.getElementById("oldMajorError");
+    const newMajorError = document.getElementById("newMajorError");
+    const reasonError = document.getElementById("reasonError");
+    const dateError = document.getElementById("dateError");
+
+    const modal = document.getElementById("modal");
+    const modalMessage = document.getElementById("modalMessage");
+    const closeModal = document.getElementById("closeModal");
+
+    transferForm.addEventListener("submit", function(e) {
+      e.preventDefault();
+      let valid = true;
+
+      fullnameError.textContent = "";
+      studentIdError.textContent = "";
+      oldMajorError.textContent = "";
+      newMajorError.textContent = "";
+      reasonError.textContent = "";
+      dateError.textContent = "";
+
+      // ชื่อ-นามสกุล
+      if (fullname.value.trim().split(" ").length < 2) {
+        fullnameError.textContent = "กรุณากรอกชื่อและนามสกุลอย่างน้อย 2 คำ";
+        valid = false;
+      }
+
+      // รหัสนักศึกษา 10 หลัก
+      if (!/^\d{10}$/.test(studentId.value.trim())) {
+        studentIdError.textContent = "รหัสนักศึกษาต้องเป็นตัวเลข 10 หลัก";
+        valid = false;
+      }
+
+      // คณะ/สาขาเดิม
+      if (oldMajor.value.trim() === "") {
+        oldMajorError.textContent = "กรุณากรอกคณะ/สาขาเดิม";
+        valid = false;
+      }
+
+      // คณะ/สาขาใหม่
+      if (newMajor.value.trim() === "") {
+        newMajorError.textContent = "กรุณากรอกคณะ/สาขาใหม่";
+        valid = false;
+      }
+
+      // เหตุผลอย่างน้อย 10 ตัวอักษร
+      if (reason.value.trim().length < 10) {
+        reasonError.textContent = "กรุณากรอกเหตุผลอย่างน้อย 10 ตัวอักษร";
+        valid = false;
+      }
+
+      // วันที่ต้องไม่เป็นอนาคต
+      const today = new Date();
+      const selectedDate = new Date(requestDate.value);
+      if (!requestDate.value || selectedDate > today) {
+        dateError.textContent = "วันที่ต้องไม่เป็นอนาคต";
+        valid = false;
+      }
+
+      if (valid) {
+        modalMessage.textContent = `คำร้องของคุณได้ถูกส่งเรียบร้อยแล้ว`;
+        modal.classList.remove("hidden");
+      }
+    });
+
+    closeModal.addEventListener("click", () => modal.classList.add("hidden"));
+    modal.addEventListener("click", e => { if (e.target === modal) modal.classList.add("hidden"); });
+  </script>
+</body>
+</html>
